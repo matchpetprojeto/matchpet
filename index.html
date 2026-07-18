@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MatchPet | Adoção Responsável</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2980b9;
+            --secondary: #27ae60;
+            --light: #f4f7f6;
+            --dark: #2c3e50;
+            --white: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: var(--light);
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        /* Header */
+        header {
+            background-color: var(--white);
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        nav a {
+            text-decoration: none;
+            color: var(--dark);
+            margin-left: 20px;
+            font-weight: 400;
+            transition: 0.3s;
+        }
+
+        nav a:hover {
+            color: var(--primary);
+        }
+
+        .btn-cta {
+            background-color: var(--secondary);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 400px;
+            background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('https://images.unsplash.com/photo-1450778869180-41d0601e046e?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        .hero h1 { font-size: 2.5rem; margin-bottom: 10px; }
+        .hero p { font-size: 1.1rem; margin-bottom: 20px; max-width: 600px; }
+
+        /* Filtros */
+        .filters {
+            background: white;
+            width: 90%;
+            max-width: 1000px;
+            margin: -30px auto 40px;
+            padding: 20px;
+            border-radius: 10px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .filters select {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            min-width: 150px;
+        }
+
+        /* Galeria de Animais */
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .pet-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+
+        .pet-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+        }
+
+        .pet-card:hover { transform: translateY(-5px); }
+
+        .pet-img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .pet-info { padding: 20px; }
+        .pet-info h3 { margin-bottom: 5px; color: var(--primary); }
+        .pet-info p { font-size: 0.9rem; color: #666; margin-bottom: 15px; }
+
+        .tag {
+            background: #e1f5fe;
+            color: #0288d1;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            margin-right: 5px;
+        }
+
+        .btn-adopt {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            background: var(--primary);
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--dark);
+            color: white;
+            padding: 40px 5%;
+            text-align: center;
+            margin-top: 50px;
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 1.8rem; }
+            nav { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">🐾 MatchPet</div>
+        <nav>
+            <a href="#">Início</a>
+            <a href="#">Sobre Nós</a>
+            <a href="#">ONGs Parceiras</a>
+            <a href="#">Contato</a>
+        </nav>
+        <button class="btn-cta">Sou uma ONG</button>
+    </header>
+
+    <section class="hero">
+        <h1>O melhor amigo está a um clique</h1>
+        <p>Encontre o pet ideal para sua rotina através da nossa tecnologia de compatibilidade.</p>
+    </section>
+
+    <div class="filters">
+        <select id="type">
+            <option value="">Tipo (Cão/Gato)</option>
+            <option value="dog">Cão</option>
+            <option value="cat">Gato</option>
+        </select>
+        <select id="size">
+            <option value="">Porte</option>
+            <option value="s">Pequeno</option>
+            <option value="m">Médio</option>
+            <option value="l">Grande</option>
+        </select>
+        <select id="age">
+            <option value="">Idade</option>
+            <option value="puppy">Filhote</option>
+            <option value="adult">Adulto</option>
+            <option value="senior">Idoso</option>
+        </select>
+        <button class="btn-cta" style="flex: 0.5;">Buscar</button>
+    </div>
+
+    <div class="container">
+        <h2>Animais em Destaque</h2>
+        <div class="pet-grid">
+            <!-- Card 1 -->
+            <div class="pet-card">
+                <img src="https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=400&q=60" class="pet-img" alt="Dog">
+                <div class="pet-info">
+                    <h3>Max</h3>
+                    <p>Macho • Porte Médio • 2 anos</p>
+                    <span class="tag">Castrado</span>
+                    <span class="tag">Dócil</span>
+                    <a href="#" class="btn-adopt">Quero Adotar</a>
+                </div>
+            </div>
+            <!-- Card 2 -->
+            <div class="pet-card">
+                <img src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=400&q=60" class="pet-img" alt="Cat">
+                <div class="pet-info">
+                    <h3>Luna</h3>
+                    <p>Fêmea • Porte Pequeno • 5 meses</p>
+                    <span class="tag">Vacinada</span>
+                    <span class="tag">Apartamento</span>
+                    <a href="#" class="btn-adopt">Quero Adotar</a>
+                </div>
+            </div>
+            <!-- Card 3 -->
+            <div class="pet-card">
+                <img src="https://images.unsplash.com/photo-1537151608828-ea2b11777ee8?auto=format&fit=crop&w=400&q=60" class="pet-img" alt="Dog">
+                <div class="pet-info">
+                    <h3>Thor</h3>
+                    <p>Macho • Porte Grande • 4 anos</p>
+                    <span class="tag">Castrado</span>
+                    <span class="tag">Protetor</span>
+                    <a href="#" class="btn-adopt">Quero Adotar</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>MatchPet &copy; 2026 - Adoção com tecnologia e amor.</p>
+        <p style="font-size: 0.8rem; margin-top: 10px; color: #aaa;">Seja um protetor parceiro e mude destinos.</p>
+    </footer>
+
+    <script>
+        // Futura lógica de filtro será adicionada aqui
+        document.querySelector('.btn-cta').addEventListener('click', function() {
+            alert('Funcionalidade de cadastro para ONGs será implementada no MVP!');
+        });
+    </script>
+</body>
+</html>
