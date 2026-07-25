@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abayomi | Plataforma de Adoção</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        :root {
+            --primary: #C0531E;   /* terracota */
+            --secondary: #F5A623; /* âmbar/dourado */
+            --light: #FBF4EC;     /* creme */
+            --dark: #3A2415;      /* marrom escuro */
+            --accent: #6E2E10;    /* marrom queimado */
+            --white: #ffffff;
+            --gray: #8a7a6c;
+            --success: #27ae60;
+            --danger: #c0392b;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background-color: var(--light); color: var(--dark); line-height: 1.6; }
+        a { color: inherit; text-decoration: none; }
+
+        /* Header / Nav */
+        header {
+            background: var(--white); padding: 0.8rem 5%;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 12px rgba(58,36,21,0.08); position: sticky; top: 0; z-index: 1000;
+        }
+        .logo { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+        .logo img { height: 46px; }
+        .logo span { font-size: 1.35rem; font-weight: 700; color: var(--primary); }
+        nav { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .nav-link {
+            padding: 8px 14px; border-radius: 22px; font-weight: 500; cursor: pointer;
+            color: var(--dark); transition: 0.2s; background: transparent; border: none; font-size: 0.95rem;
+        }
+        .nav-link:hover { background: var(--light); color: var(--primary); }
+        .nav-link.active { background: var(--primary); color: #fff; }
+        .user-badge { font-size: 0.85rem; color: var(--gray); margin-right: 6px; }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 24px; border-radius: 26px; border: none; cursor: pointer;
+            font-weight: 600; font-size: 0.98rem; transition: 0.2s; display: inline-flex;
+            align-items: center; gap: 8px; justify-content: center;
+        }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { background: var(--accent); }
+        .btn-secondary { background: var(--secondary); color: var(--dark); }
+        .btn-secondary:hover { filter: brightness(0.95); }
+        .btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+        .btn-outline:hover { background: var(--primary); color: #fff; }
+        .btn-ghost { background: var(--light); color: var(--dark); }
+        .btn-danger { background: var(--danger); color: #fff; }
+        .btn-block { width: 100%; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* Layout */
+        .container { width: 90%; max-width: 1100px; margin: 0 auto; padding: 30px 0; }
+        .container-sm { width: 92%; max-width: 480px; margin: 40px auto; }
+        .card {
+            background: var(--white); border-radius: 16px; padding: 28px;
+            box-shadow: 0 6px 20px rgba(58,36,21,0.07);
+        }
+        h1 { font-size: 1.9rem; margin-bottom: 8px; }
+        h2 { font-size: 1.5rem; margin-bottom: 16px; color: var(--dark); }
+        h3 { font-size: 1.15rem; margin-bottom: 6px; }
+        .muted { color: var(--gray); font-size: 0.92rem; }
+        .center { text-align: center; }
+        .mt { margin-top: 18px; } .mb { margin-bottom: 18px; }
+
+        /* Forms */
+        label { display: block; font-weight: 500; margin: 14px 0 6px; font-size: 0.92rem; }
+        input, select, textarea {
+            width: 100%; padding: 12px; border: 1.5px solid #e4d9cc; border-radius: 10px;
+            font-size: 0.95rem; background: #fff; color: var(--dark);
+        }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--secondary); }
+        textarea { resize: vertical; min-height: 80px; }
+        .field-error { color: var(--danger); font-size: 0.82rem; margin-top: 4px; }
+
+        /* Profile choice */
+        .choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 20px; }
+        .choice-card {
+            border: 2px solid #eaddcf; border-radius: 16px; padding: 30px 20px; text-align: center;
+            cursor: pointer; transition: 0.2s; background: #fff;
+        }
+        .choice-card:hover, .choice-card.selected { border-color: var(--primary); background: #fff8f1; transform: translateY(-3px); }
+        .choice-card .emoji { font-size: 2.6rem; }
+
+        /* Steps / progress */
+        .progress-wrap { background: #eaddcf; height: 8px; border-radius: 8px; overflow: hidden; margin: 8px 0 22px; }
+        .progress-bar { height: 100%; background: var(--secondary); transition: width 0.3s; }
+        .step-count { font-size: 0.85rem; color: var(--gray); }
+
+        /* Option pills */
+        .options { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+        .pill {
+            padding: 10px 16px; border-radius: 22px; border: 1.5px solid #e4d9cc; cursor: pointer;
+            background: #fff; transition: 0.2s; font-size: 0.92rem;
+        }
+        .pill:hover { border-color: var(--secondary); }
+        .pill.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+        /* Pet grid */
+        .pet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 22px; }
+        .pet-card { background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 14px rgba(58,36,21,0.07); transition: transform 0.2s; position: relative; }
+        .pet-card:hover { transform: translateY(-5px); }
+        .pet-img { width: 100%; height: 190px; object-fit: cover; background: #eaddcf; }
+        .pet-body { padding: 16px; }
+        .pet-body h3 { color: var(--primary); }
+        .tag { display: inline-block; background: #f6e7d5; color: var(--accent); padding: 3px 10px; border-radius: 14px; font-size: 0.75rem; margin: 4px 4px 0 0; }
+        .match-badge {
+            position: absolute; top: 12px; right: 12px; color: #fff; font-weight: 700;
+            padding: 6px 12px; border-radius: 20px; font-size: 0.9rem; box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        .status-badge { padding: 3px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 600; }
+        .st-disponivel { background: #e3f6e9; color: #1e8449; }
+        .st-entrevista { background: #fdf1d6; color: #b9770e; }
+        .st-adotado { background: #eee; color: #666; }
+
+        .row { display: flex; gap: 14px; flex-wrap: wrap; }
+        .row > * { flex: 1; min-width: 160px; }
+        .table { width: 100%; border-collapse: collapse; }
+        .table th, .table td { text-align: left; padding: 10px; border-bottom: 1px solid #eee; font-size: 0.9rem; }
+        .empty { text-align: center; padding: 40px 20px; color: var(--gray); }
+        .empty .emoji { font-size: 2.6rem; display: block; margin-bottom: 8px; }
+
+        .hero-band {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #fff; padding: 34px; border-radius: 18px; margin-bottom: 26px;
+        }
+        .hero-band h1 { margin: 0; }
+        .modal-overlay { position: fixed; inset: 0; background: rgba(58,36,21,0.5); display: flex; align-items: center; justify-content: center; z-index: 2000; padding: 20px; }
+        .modal { background: #fff; border-radius: 16px; padding: 26px; max-width: 460px; width: 100%; }
+
+        @media (max-width: 640px) {
+            .choice-grid { grid-template-columns: 1fr; }
+            nav { gap: 2px; } .nav-link { padding: 6px 9px; font-size: 0.82rem; }
+            .logo span { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    /* ============================================================
+       CAMADA DE DADOS — persistência em localStorage (prefixo abayomi_)
+       ============================================================ */
+    const DB = {
+        get(key, fallback) {
+            try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+            catch (e) { return fallback; }
+        },
+        set(key, value) { localStorage.setItem(key, JSON.stringify(value)); },
+    };
+    const K = {
+        users: 'abayomi_users',
+        session: 'abayomi_session',
+        pets: 'abayomi_pets',
+        profiles: 'abayomi_adopter_profiles',
+        interests: 'abayomi_interests',
+    };
+    const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+    /* Animais de exemplo — populados na primeira execução para o match já funcionar */
+    function seedPets() {
+        const existing = DB.get(K.pets, null);
+        if (existing && existing.length) return;
+        const pets = [
+            { id: uid(), ongId: 'seed', ongName: 'ONG Patas Felizes', nome: 'Max', tipo: 'cao', idade: '2 anos',
+              porte: 'medio', energia: 'alto', temperamento: 'Dócil e brincalhão', bomCriancas: true, bomAnimais: true,
+              necessidades: 'Nenhuma', vacinado: true, castrado: true, status: 'disponivel',
+              foto: 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=500&q=60',
+              descricao: 'Resgatado das ruas, adora correr e conviver com outros cães.' },
+            { id: uid(), ongId: 'seed', ongName: 'ONG Patas Felizes', nome: 'Luna', tipo: 'gato', idade: '5 meses',
+              porte: 'pequeno', energia: 'medio', temperamento: 'Curiosa e carinhosa', bomCriancas: true, bomAnimais: false,
+              necessidades: 'Nenhuma', vacinado: true, castrado: false, status: 'disponivel',
+              foto: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=500&q=60',
+              descricao: 'Gatinha ideal para apartamento, muito dócil e independente.' },
+            { id: uid(), ongId: 'seed', ongName: 'Abrigo Esperança', nome: 'Thor', tipo: 'cao', idade: '4 anos',
+              porte: 'grande', energia: 'medio', temperamento: 'Protetor e leal', bomCriancas: true, bomAnimais: false,
+              necessidades: 'Precisa de espaço amplo', vacinado: true, castrado: true, status: 'disponivel',
+              foto: 'https://images.unsplash.com/photo-1537151608828-ea2b11777ee8?auto=format&fit=crop&w=500&q=60',
+              descricao: 'Cão grande e companheiro, ideal para quem tem quintal.' },
+            { id: uid(), ongId: 'seed', ongName: 'Abrigo Esperança', nome: 'Mel', tipo: 'gato', idade: '3 anos',
+              porte: 'pequeno', energia: 'baixo', temperamento: 'Tranquila e caseira', bomCriancas: true, bomAnimais: true,
+              necessidades: 'Nenhuma', vacinado: true, castrado: true, status: 'disponivel',
+              foto: 'https://images.unsplash.com/photo-1495360010541-f48722b34f7d?auto=format&fit=crop&w=500&q=60',
+              descricao: 'Gata calma, perfeita para quem passa o dia fora.' },
+        ];
+        DB.set(K.pets, pets);
+    }
+
+    /* ============================================================
+       MOTOR DE MATCH — pontuação de compatibilidade (0 a 100%)
+       Critérios ponderados (soma dos pesos = 100):
+         - tipo de animal preferido ............. 20
+         - porte compatível com moradia/espaço .. 18
+         - tempo sozinho vs energia do animal ... 16
+         - bom com crianças (se houver) ......... 14
+         - bom com outros animais (se houver) ... 12
+         - nível de energia preferido ........... 12
+         - necessidades especiais vs finanças ... 8
+       ============================================================ */
+    function calcularMatch(profile, pet) {
+        let score = 0;
+        // 1. Tipo de animal (20)
+        if (profile.tipoPreferido === 'tanto' || profile.tipoPreferido === pet.tipo) score += 20;
+
+        // 2. Porte x moradia/espaço (18)
+        const espacoOk = {
+            grande: { casa: true, apartamento: false },
+            medio:  { casa: true, apartamento: true },
+            pequeno:{ casa: true, apartamento: true },
+        };
+        if (profile.moradia === 'casa' && profile.quintal === 'sim') score += 18;
+        else if (espacoOk[pet.porte] && espacoOk[pet.porte][profile.moradia]) score += 18;
+        else if (pet.porte === 'medio') score += 9;
+
+        // 3. Tempo sozinho x energia do animal (16)
+        // muito tempo sozinho combina melhor com animal de baixa energia
+        const tempo = profile.tempoSozinho; // pouco / medio / muito
+        if (tempo === 'muito' && pet.energia === 'baixo') score += 16;
+        else if (tempo === 'medio' && pet.energia === 'medio') score += 16;
+        else if (tempo === 'pouco') score += 16;
+        else score += 6;
+
+        // 4. Bom com crianças (14)
+        if (profile.criancas === 'sim') { if (pet.bomCriancas) score += 14; }
+        else score += 14; // sem crianças, não é restrição
+
+        // 5. Bom com outros animais (12)
+        if (profile.outrosAnimais === 'sim') { if (pet.bomAnimais) score += 12; }
+        else score += 12;
+
+        // 6. Nível de energia preferido (12)
+        if (!profile.energiaPreferida || profile.energiaPreferida === 'qualquer' || profile.energiaPreferida === pet.energia) score += 12;
+        else score += 4;
+
+        // 7. Necessidades especiais x disponibilidade financeira (8)
+        const temNecessidade = pet.necessidades && pet.necessidades.toLowerCase() !== 'nenhuma' && pet.necessidades.trim() !== '';
+        if (!temNecessidade) score += 8;
+        else if (profile.financeiro === 'alta') score += 8;
+        else if (profile.financeiro === 'media') score += 4;
+
+        return Math.min(100, Math.round(score));
+    }
+
+    function matchColor(score) {
+        if (score >= 80) return '#1e8449';
+        if (score >= 60) return '#F5A623';
+        return '#C0531E';
+    }
+
+    /* ============================================================
+       COMPONENTES DE UI
+       ============================================================ */
+    function Header({ user, screen, go, logout }) {
+        return (
+            <header>
+                <div className="logo" onClick={() => go(user ? (user.tipo === 'ong' ? 'ong_dashboard' : 'adopter_home') : 'landing')}>
+                    <img src="logo_abayomi.png" alt="Abayomi" />
+                    <span>Abayomi</span>
+                </div>
+                <nav>
+                    {!user && <>
+                        <button className={`nav-link ${screen==='landing'?'active':''}`} onClick={() => go('landing')}>Início</button>
+                        <button className="btn btn-primary" style={{padding:'8px 18px'}} onClick={() => go('auth')}>Entrar</button>
+                    </>}
+                    {user && user.tipo === 'adotante' && <>
+                        <button className={`nav-link ${screen==='adopter_home'?'active':''}`} onClick={() => go('adopter_home')}>Início</button>
+                        <button className={`nav-link ${screen==='screening'?'active':''}`} onClick={() => go('screening')}>Minha Triagem</button>
+                        <button className={`nav-link ${screen==='results'?'active':''}`} onClick={() => go('results')}>Meus Matches</button>
+                        <span className="user-badge">Olá, {user.nome.split(' ')[0]}</span>
+                        <button className="nav-link" onClick={logout}>Sair</button>
+                    </>}
+                    {user && user.tipo === 'ong' && <>
+                        <button className={`nav-link ${screen==='ong_dashboard'?'active':''}`} onClick={() => go('ong_dashboard')}>Painel</button>
+                        <button className={`nav-link ${screen==='ong_new_pet'?'active':''}`} onClick={() => go('ong_new_pet')}>Cadastrar Animal</button>
+                        <span className="user-badge">{user.nome}</span>
+                        <button className="nav-link" onClick={logout}>Sair</button>
+                    </>}
+                </nav>
+            </header>
+        );
+    }
+
+    /* ---------- LANDING interna do app ---------- */
+    function Landing({ go, user }) {
+        return (
+            <div className="container">
+                <div className="hero-band center">
+                    <h1>Um encontro precioso</h1>
+                    <p style={{fontSize:'1.1rem', marginTop:8}}>Encontre o pet ideal para a sua rotina através da nossa tecnologia de compatibilidade.</p>
+                    <div className="mt">
+                        {!user && <button className="btn btn-secondary" onClick={() => go('auth')}>Começar agora</button>}
+                        {user && user.tipo==='adotante' && <button className="btn btn-secondary" onClick={() => go('screening')}>Fazer minha triagem</button>}
+                        {user && user.tipo==='ong' && <button className="btn btn-secondary" onClick={() => go('ong_dashboard')}>Ir para o painel</button>}
+                    </div>
+                </div>
+                <div className="pet-grid">
+                    <div className="card center"><div style={{fontSize:'2.4rem'}}>📝</div><h3>Faça sua triagem</h3><p className="muted">Responda um questionário rápido sobre sua rotina e moradia.</p></div>
+                    <div className="card center"><div style={{fontSize:'2.4rem'}}>💛</div><h3>Veja seus matches</h3><p className="muted">Nossa tecnologia calcula a compatibilidade em % com cada animal.</p></div>
+                    <div className="card center"><div style={{fontSize:'2.4rem'}}>🐾</div><h3>Adote com segurança</h3><p className="muted">Conecte-se diretamente com a ONG responsável pelo animal.</p></div>
+                </div>
+            </div>
+        );
+    }
+
+    /* ---------- AUTENTICAÇÃO (escolha de perfil, cadastro, login) ---------- */
+    function Auth({ onLogin, go }) {
+        const [mode, setMode] = useState('login'); // login | register
+        const [tipo, setTipo] = useState(null);    // adotante | ong
+        const [form, setForm] = useState({ nome:'', email:'', senha:'', telefone:'', cidade:'' });
+        const [errors, setErrors] = useState({});
+        const set = (k,v) => setForm(f => ({...f, [k]: v}));
+
+        function doRegister() {
+            const e = {};
+            if (!tipo) e.tipo = 'Escolha um tipo de perfil';
+            if (!form.nome.trim()) e.nome = 'Informe o nome';
+            if (!/^\S+@\S+\.\S+$/.test(form.email)) e.email = 'E-mail inválido';
+            if (form.senha.length < 4) e.senha = 'Mínimo de 4 caracteres';
+            if (!form.telefone.trim()) e.telefone = 'Informe o telefone';
+            if (!form.cidade.trim()) e.cidade = 'Informe a cidade/estado';
+            const users = DB.get(K.users, []);
+            if (users.some(u => u.email === form.email.toLowerCase())) e.email = 'E-mail já cadastrado';
+            setErrors(e);
+            if (Object.keys(e).length) return;
+            const novo = { id: uid(), tipo, nome: form.nome.trim(), email: form.email.toLowerCase(),
+                senha: form.senha, telefone: form.telefone, cidade: form.cidade };
+            users.push(novo); DB.set(K.users, users);
+            onLogin(novo);
+        }
+        function doLogin() {
+            const users = DB.get(K.users, []);
+            const u = users.find(u => u.email === form.email.toLowerCase() && u.senha === form.senha);
+            if (!u) { setErrors({ login: 'E-mail ou senha incorretos' }); return; }
+            onLogin(u);
+        }
+
+        return (
+            <div className="container-sm">
+                <div className="card">
+                    <div className="center mb">
+                        <img src="logo_abayomi.png" alt="Abayomi" style={{height:60}} />
+                        <p className="muted">um encontro precioso</p>
+                    </div>
+                    <div style={{display:'flex', gap:8, marginBottom:18}}>
+                        <button className={`btn btn-block ${mode==='login'?'btn-primary':'btn-ghost'}`} onClick={()=>{setMode('login');setErrors({});}}>Entrar</button>
+                        <button className={`btn btn-block ${mode==='register'?'btn-primary':'btn-ghost'}`} onClick={()=>{setMode('register');setErrors({});}}>Cadastrar</button>
+                    </div>
+
+                    {mode==='register' && <>
+                        <label>Quero me cadastrar como:</label>
+                        <div className="choice-grid">
+                            <div className={`choice-card ${tipo==='adotante'?'selected':''}`} onClick={()=>setTipo('adotante')}>
+                                <div className="emoji">🏠</div><h3>Adotante</h3><p className="muted">Quero adotar um pet</p>
+                            </div>
+                            <div className={`choice-card ${tipo==='ong'?'selected':''}`} onClick={()=>setTipo('ong')}>
+                                <div className="emoji">🤝</div><h3>ONG / Protetor</h3><p className="muted">Quero cadastrar animais</p>
+                            </div>
+                        </div>
+                        {errors.tipo && <div className="field-error">{errors.tipo}</div>}
+
+                        <label>{tipo==='ong'?'Nome da ONG / Protetor':'Nome completo'}</label>
+                        <input value={form.nome} onChange={e=>set('nome',e.target.value)} placeholder="Seu nome" />
+                        {errors.nome && <div className="field-error">{errors.nome}</div>}
+
+                        <label>E-mail</label>
+                        <input value={form.email} onChange={e=>set('email',e.target.value)} placeholder="voce@email.com" />
+                        {errors.email && <div className="field-error">{errors.email}</div>}
+
+                        <label>Senha</label>
+                        <input type="password" value={form.senha} onChange={e=>set('senha',e.target.value)} placeholder="••••••" />
+                        {errors.senha && <div className="field-error">{errors.senha}</div>}
+
+                        <div className="row">
+                            <div>
+                                <label>Telefone</label>
+                                <input value={form.telefone} onChange={e=>set('telefone',e.target.value)} placeholder="(00) 00000-0000" />
+                                {errors.telefone && <div className="field-error">{errors.telefone}</div>}
+                            </div>
+                            <div>
+                                <label>Cidade / Estado</label>
+                                <input value={form.cidade} onChange={e=>set('cidade',e.target.value)} placeholder="Cidade - UF" />
+                                {errors.cidade && <div className="field-error">{errors.cidade}</div>}
+                            </div>
+                        </div>
+                        <button className="btn btn-primary btn-block mt" onClick={doRegister}>Criar conta</button>
+                    </>}
+
+                    {mode==='login' && <>
+                        <label>E-mail</label>
+                        <input value={form.email} onChange={e=>set('email',e.target.value)} placeholder="voce@email.com" />
+                        <label>Senha</label>
+                        <input type="password" value={form.senha} onChange={e=>set('senha',e.target.value)} placeholder="••••••" />
+                        {errors.login && <div className="field-error">{errors.login}</div>}
+                        <button className="btn btn-primary btn-block mt" onClick={doLogin}>Entrar</button>
+                        <p className="muted center mt">Não tem conta? <a style={{color:'var(--primary)',cursor:'pointer',fontWeight:600}} onClick={()=>setMode('register')}>Cadastre-se</a></p>
+                    </>}
+                </div>
+            </div>
+        );
+    }
+
+    /* ---------- HOME do adotante ---------- */
+    function AdopterHome({ user, go }) {
+        const profile = DB.get(K.profiles, {})[user.id];
+        return (
+            <div className="container">
+                <div className="hero-band">
+                    <h1>Bem-vindo(a), {user.nome.split(' ')[0]}! 🐾</h1>
+                    <p>{profile ? 'Sua triagem está pronta. Veja os animais mais compatíveis com você.' : 'Comece fazendo sua triagem para descobrir seus matches.'}</p>
+                    <div className="mt">
+                        {profile
+                            ? <button className="btn btn-secondary" onClick={()=>go('results')}>Ver meus matches</button>
+                            : <button className="btn btn-secondary" onClick={()=>go('screening')}>Fazer triagem agora</button>}
+                    </div>
+                </div>
+                <div className="row">
+                    <div className="card">
+                        <h3>📝 Minha Triagem</h3>
+                        <p className="muted">{profile ? 'Perfil preenchido. Você pode refazer quando quiser.' : 'Ainda não preenchida.'}</p>
+                        <button className="btn btn-outline mt" onClick={()=>go('screening')}>{profile?'Refazer triagem':'Preencher'}</button>
+                    </div>
+                    <div className="card">
+                        <h3>💛 Meus Matches</h3>
+                        <p className="muted">Veja os animais ordenados por compatibilidade.</p>
+                        <button className="btn btn-outline mt" onClick={()=>go('results')} disabled={!profile}>Ver resultados</button>
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
+    /* ---------- TRIAGEM multi-step ---------- */
+    function Screening({ user, go }) {
+        const saved = DB.get(K.profiles, {})[user.id] || {};
+        const [step, setStep] = useState(0);
+        const [p, setP] = useState({
+            moradia: saved.moradia||'', quintal: saved.quintal||'', espaco: saved.espaco||'',
+            tempoSozinho: saved.tempoSozinho||'', criancas: saved.criancas||'', outrosAnimais: saved.outrosAnimais||'',
+            experiencia: saved.experiencia||'', tipoPreferido: saved.tipoPreferido||'', portePreferido: saved.portePreferido||'',
+            energiaPreferida: saved.energiaPreferida||'', financeiro: saved.financeiro||'',
+        });
+        const set = (k,v) => setP(s => ({...s,[k]:v}));
+
+        const steps = [
+            { titulo: 'Sobre sua moradia', campos: [
+                { k:'moradia', label:'Qual o tipo da sua moradia?', ops:[['casa','Casa'],['apartamento','Apartamento']] },
+                { k:'quintal', label:'Possui quintal ou área externa?', ops:[['sim','Sim'],['nao','Não']] },
+                { k:'espaco', label:'Como é o espaço disponível?', ops:[['pequeno','Pequeno'],['medio','Médio'],['grande','Amplo']] },
+            ]},
+            { titulo: 'Sua rotina', campos: [
+                { k:'tempoSozinho', label:'Quanto tempo o animal ficaria sozinho por dia?', ops:[['pouco','Pouco (até 4h)'],['medio','Médio (4-8h)'],['muito','Muito (+8h)']] },
+                { k:'experiencia', label:'Você já teve pets antes?', ops:[['sim','Sim, tenho experiência'],['nao','Não, seria a primeira vez']] },
+            ]},
+            { titulo: 'Sua casa hoje', campos: [
+                { k:'criancas', label:'Há crianças na sua casa?', ops:[['sim','Sim'],['nao','Não']] },
+                { k:'outrosAnimais', label:'Já tem outros animais?', ops:[['sim','Sim'],['nao','Não']] },
+            ]},
+            { titulo: 'Preferências do pet', campos: [
+                { k:'tipoPreferido', label:'Que tipo de animal prefere?', ops:[['cao','Cão'],['gato','Gato'],['tanto','Tanto faz']] },
+                { k:'portePreferido', label:'Porte preferido?', ops:[['pequeno','Pequeno'],['medio','Médio'],['grande','Grande'],['qualquer','Qualquer']] },
+                { k:'energiaPreferida', label:'Nível de energia preferido?', ops:[['baixo','Calmo'],['medio','Moderado'],['alto','Enérgico'],['qualquer','Qualquer']] },
+            ]},
+            { titulo: 'Cuidados', campos: [
+                { k:'financeiro', label:'Disponibilidade financeira para cuidados (ração, vet, etc.)?', ops:[['baixa','Básica'],['media','Média'],['alta','Ampla']] },
+            ]},
+        ];
+
+        const cur = steps[step];
+        const stepComplete = cur.campos.every(c => p[c.k]);
+        const progress = Math.round(((step) / steps.length) * 100);
+
+        function finish() {
+            const all = DB.get(K.profiles, {});
+            all[user.id] = { ...p, updatedAt: Date.now() };
+            DB.set(K.profiles, all);
+            go('results');
+        }
+
+        return (
+            <div className="container-sm">
+                <div className="card">
+                    <span className="step-count">Etapa {step+1} de {steps.length}</span>
+                    <div className="progress-wrap"><div className="progress-bar" style={{width:`${progress}%`}}></div></div>
+                    <h2>{cur.titulo}</h2>
+                    {cur.campos.map(c => (
+                        <div key={c.k}>
+                            <label>{c.label}</label>
+                            <div className="options">
+                                {c.ops.map(([val,lbl]) => (
+                                    <div key={val} className={`pill ${p[c.k]===val?'selected':''}`} onClick={()=>set(c.k,val)}>{lbl}</div>
+                                ))}
+                            </div>
+                        </div>
+                    ))}
+                    <div style={{display:'flex', gap:10, marginTop:24}}>
+                        {step>0 && <button className="btn btn-ghost" onClick={()=>setStep(step-1)}>Voltar</button>}
+                        {step < steps.length-1
+                            ? <button className="btn btn-primary btn-block" disabled={!stepComplete} onClick={()=>setStep(step+1)}>Próximo</button>
+                            : <button className="btn btn-primary btn-block" disabled={!stepComplete} onClick={finish}>Ver meus matches 💛</button>}
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
+    /* ---------- RESULTADOS do match ---------- */
+    function Results({ user, go, setActivePet }) {
+        const profile = DB.get(K.profiles, {})[user.id];
+        if (!profile) {
+            return <div className="container"><div className="card empty"><span className="emoji">📝</span>
+                <h3>Você ainda não fez sua triagem</h3><p className="muted mb">Precisamos conhecer seu perfil para calcular os matches.</p>
+                <button className="btn btn-primary" onClick={()=>go('screening')}>Fazer triagem</button></div></div>;
+        }
+        const pets = DB.get(K.pets, []).filter(p => p.status !== 'adotado');
+        const ranked = pets.map(pet => ({ pet, score: calcularMatch(profile, pet) }))
+                           .sort((a,b) => b.score - a.score);
+        return (
+            <div className="container">
+                <h1>Seus matches 💛</h1>
+                <p className="muted mb">Animais ordenados pela compatibilidade com o seu perfil.</p>
+                {ranked.length === 0
+                    ? <div className="card empty"><span className="emoji">🐾</span><h3>Nenhum animal disponível no momento</h3><p className="muted">Volte em breve!</p></div>
+                    : <div className="pet-grid">
+                        {ranked.map(({pet,score}) => (
+                            <div key={pet.id} className="pet-card" onClick={()=>{setActivePet(pet.id); go('pet_detail');}} style={{cursor:'pointer'}}>
+                                <div className="match-badge" style={{background:matchColor(score)}}>{score}% match</div>
+                                <img className="pet-img" src={pet.foto || 'logo_abayomi.png'} alt={pet.nome} />
+                                <div className="pet-body">
+                                    <h3>{pet.nome}</h3>
+                                    <p className="muted">{pet.tipo==='cao'?'Cão':'Gato'} • {porteLabel(pet.porte)} • {pet.idade}</p>
+                                    <div>
+                                        {pet.castrado && <span className="tag">Castrado</span>}
+                                        {pet.vacinado && <span className="tag">Vacinado</span>}
+                                        <span className="tag">{energiaLabel(pet.energia)}</span>
+                                    </div>
+                                    <button className="btn btn-primary btn-block mt">Ver detalhes</button>
+                                </div>
+                            </div>
+                        ))}
+                    </div>}
+            </div>
+        );
+    }
+
+    function porteLabel(p){ return {pequeno:'Pequeno',medio:'Médio',grande:'Grande'}[p]||p; }
+    function energiaLabel(e){ return {baixo:'Calmo',medio:'Moderado',alto:'Enérgico'}[e]||e; }
+
+    /* ---------- DETALHES do animal ---------- */
+    function PetDetail({ user, petId, go }) {
+        const [showModal, setShowModal] = useState(false);
+        const pets = DB.get(K.pets, []);
+        const pet = pets.find(p => p.id === petId);
+        const profile = user.tipo==='adotante' ? DB.get(K.profiles, {})[user.id] : null;
+        if (!pet) return <div className="container"><div className="card empty">Animal não encontrado.</div></div>;
+        const score = profile ? calcularMatch(profile, pet) : null;
+
+        function demonstrarInteresse() {
+            const interests = DB.get(K.interests, []);
+            if (!interests.some(i => i.petId===pet.id && i.adopterId===user.id)) {
+                interests.push({ id: uid(), petId: pet.id, adopterId: user.id, adopterNome: user.nome,
+                    adopterEmail: user.email, adopterTel: user.telefone, score: score, at: Date.now() });
+                DB.set(K.interests, interests);
+            }
+            setShowModal(true);
+        }
+
+        return (
+            <div className="container">
+                <button className="nav-link mb" onClick={()=>go(user.tipo==='ong'?'ong_dashboard':'results')}>← Voltar</button>
+                <div className="card">
+                    <div className="row">
+                        <div style={{flex:'1 1 300px'}}>
+                            <img src={pet.foto||'logo_abayomi.png'} alt={pet.nome} style={{width:'100%',borderRadius:14,maxHeight:340,objectFit:'cover'}} />
+                        </div>
+                        <div style={{flex:'1 1 300px'}}>
+                            <div style={{display:'flex',alignItems:'center',gap:12}}>
+                                <h1 style={{margin:0}}>{pet.nome}</h1>
+                                {score!=null && <span className="match-badge" style={{position:'static',background:matchColor(score)}}>{score}% match</span>}
+                            </div>
+                            <p className="muted">{pet.tipo==='cao'?'Cão':'Gato'} • {porteLabel(pet.porte)} • {pet.idade} • {energiaLabel(pet.energia)}</p>
+                            <p className="mt"><strong>Temperamento:</strong> {pet.temperamento||'—'}</p>
+                            <p><strong>Bom com crianças:</strong> {pet.bomCriancas?'Sim':'Não'} &nbsp; <strong>Com outros animais:</strong> {pet.bomAnimais?'Sim':'Não'}</p>
+                            <p><strong>Necessidades especiais:</strong> {pet.necessidades||'Nenhuma'}</p>
+                            <p><strong>Saúde:</strong> {pet.vacinado?'Vacinado':'Não vacinado'} • {pet.castrado?'Castrado':'Não castrado'}</p>
+                            <p><strong>ONG responsável:</strong> {pet.ongName}</p>
+                            <div className="mt"><span className={`status-badge st-${pet.status}`}>{statusLabel(pet.status)}</span></div>
+                            {pet.descricao && <p className="mt">{pet.descricao}</p>}
+                            {user.tipo==='adotante' && pet.status!=='adotado' &&
+                                <button className="btn btn-primary btn-block mt" onClick={demonstrarInteresse}>Quero Adotar 🐾</button>}
+                        </div>
+                    </div>
+                </div>
+
+                {showModal && <div className="modal-overlay" onClick={()=>setShowModal(false)}>
+                    <div className="modal center" onClick={e=>e.stopPropagation()}>
+                        <div style={{fontSize:'2.6rem'}}>💛</div>
+                        <h2>Interesse registrado!</h2>
+                        <p className="muted">A ONG <strong>{pet.ongName}</strong> foi notificada do seu interesse por <strong>{pet.nome}</strong>.</p>
+                        <p className="mt"><strong>Contato da ONG:</strong></p>
+                        <p className="muted">Para dar continuidade, a ONG entrará em contato pelos seus dados cadastrados. Você também pode acompanhar pelo painel.</p>
+                        <button className="btn btn-primary btn-block mt" onClick={()=>setShowModal(false)}>Entendi</button>
+                    </div>
+                </div>}
+            </div>
+        );
+    }
+    function statusLabel(s){ return {disponivel:'Disponível',entrevista:'Em entrevista',adotado:'Adotado'}[s]||s; }
+
+    /* ---------- PAINEL da ONG ---------- */
+    function OngDashboard({ user, go, setActivePet }) {
+        const [, force] = useState(0);
+        const pets = DB.get(K.pets, []).filter(p => p.ongId === user.id);
+        const interests = DB.get(K.interests, []);
+
+        function updateStatus(petId, status) {
+            const all = DB.get(K.pets, []);
+            const i = all.findIndex(p => p.id===petId);
+            if (i>=0){ all[i].status = status; DB.set(K.pets, all); force(x=>x+1); }
+        }
+        function removePet(petId) {
+            if (!confirm('Remover este animal?')) return;
+            DB.set(K.pets, DB.get(K.pets, []).filter(p => p.id!==petId));
+            force(x=>x+1);
+        }
+
+        return (
+            <div className="container">
+                <div className="hero-band" style={{display:'flex',justifyContent:'space-between',alignItems:'center',flexWrap:'wrap',gap:12}}>
+                    <div><h1>Painel {user.nome}</h1><p>Gerencie seus animais e veja os interessados.</p></div>
+                    <button className="btn btn-secondary" onClick={()=>go('ong_new_pet')}>+ Cadastrar animal</button>
+                </div>
+                {pets.length === 0
+                    ? <div className="card empty"><span className="emoji">🐾</span><h3>Você ainda não cadastrou animais</h3>
+                        <p className="muted mb">Cadastre seu primeiro animal para começar a receber matches.</p>
+                        <button className="btn btn-primary" onClick={()=>go('ong_new_pet')}>Cadastrar animal</button></div>
+                    : pets.map(pet => {
+                        const interessados = interests.filter(i => i.petId===pet.id).sort((a,b)=>b.score-a.score);
+                        return (
+                        <div key={pet.id} className="card mb">
+                            <div className="row" style={{alignItems:'center'}}>
+                                <img src={pet.foto||'logo_abayomi.png'} alt={pet.nome} style={{maxWidth:90,height:90,objectFit:'cover',borderRadius:12,flex:'0 0 90px'}} />
+                                <div style={{flex:'2 1 200px'}}>
+                                    <h3 style={{color:'var(--primary)'}}>{pet.nome} <span className={`status-badge st-${pet.status}`}>{statusLabel(pet.status)}</span></h3>
+                                    <p className="muted">{pet.tipo==='cao'?'Cão':'Gato'} • {porteLabel(pet.porte)} • {pet.idade}</p>
+                                </div>
+                                <div style={{flex:'1 1 160px'}}>
+                                    <label style={{margin:'0 0 4px'}}>Status</label>
+                                    <select value={pet.status} onChange={e=>updateStatus(pet.id, e.target.value)}>
+                                        <option value="disponivel">Disponível</option>
+                                        <option value="entrevista">Em entrevista</option>
+                                        <option value="adotado">Adotado</option>
+                                    </select>
+                                </div>
+                                <div style={{flex:'0 0 auto',display:'flex',gap:6}}>
+                                    <button className="btn btn-ghost" onClick={()=>{setActivePet(pet.id);go('pet_detail');}}>Ver</button>
+                                    <button className="btn btn-danger" onClick={()=>removePet(pet.id)}>Excluir</button>
+                                </div>
+                            </div>
+                            <div className="mt">
+                                <strong>Interessados ({interessados.length})</strong>
+                                {interessados.length===0
+                                    ? <p className="muted">Nenhum interessado ainda.</p>
+                                    : <table className="table mt">
+                                        <thead><tr><th>Adotante</th><th>Contato</th><th>Compatibilidade</th></tr></thead>
+                                        <tbody>
+                                            {interessados.map(i => (
+                                                <tr key={i.id}>
+                                                    <td>{i.adopterNome}</td>
+                                                    <td>{i.adopterEmail}<br/><span className="muted">{i.adopterTel}</span></td>
+                                                    <td><span className="status-badge" style={{background:matchColor(i.score),color:'#fff'}}>{i.score}%</span></td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>}
+                            </div>
+                        </div>
+                    );})}
+            </div>
+        );
+    }
+
+    /* ---------- FORMULÁRIO de cadastro de animal (ONG) ---------- */
+    function NewPet({ user, go }) {
+        const [f, setF] = useState({ nome:'', tipo:'cao', idade:'', porte:'medio', energia:'medio',
+            temperamento:'', bomCriancas:true, bomAnimais:true, necessidades:'', vacinado:true, castrado:true,
+            foto:'', descricao:'' });
+        const [err, setErr] = useState({});
+        const set = (k,v)=>setF(s=>({...s,[k]:v}));
+
+        function salvar() {
+            const e = {};
+            if (!f.nome.trim()) e.nome='Informe o nome';
+            if (!f.idade.trim()) e.idade='Informe a idade';
+            setErr(e); if (Object.keys(e).length) return;
+            const pets = DB.get(K.pets, []);
+            pets.push({ ...f, id: uid(), ongId: user.id, ongName: user.nome, status:'disponivel' });
+            DB.set(K.pets, pets);
+            go('ong_dashboard');
+        }
+
+        return (
+            <div className="container-sm">
+                <div className="card">
+                    <h2>Cadastrar animal</h2>
+                    <label>Nome</label>
+                    <input value={f.nome} onChange={e=>set('nome',e.target.value)} placeholder="Ex: Max" />
+                    {err.nome && <div className="field-error">{err.nome}</div>}
+                    <div className="row">
+                        <div><label>Tipo</label>
+                            <select value={f.tipo} onChange={e=>set('tipo',e.target.value)}><option value="cao">Cão</option><option value="gato">Gato</option></select></div>
+                        <div><label>Idade</label>
+                            <input value={f.idade} onChange={e=>set('idade',e.target.value)} placeholder="Ex: 2 anos" />
+                            {err.idade && <div className="field-error">{err.idade}</div>}</div>
+                    </div>
+                    <div className="row">
+                        <div><label>Porte</label>
+                            <select value={f.porte} onChange={e=>set('porte',e.target.value)}><option value="pequeno">Pequeno</option><option value="medio">Médio</option><option value="grande">Grande</option></select></div>
+                        <div><label>Nível de energia</label>
+                            <select value={f.energia} onChange={e=>set('energia',e.target.value)}><option value="baixo">Calmo</option><option value="medio">Moderado</option><option value="alto">Enérgico</option></select></div>
+                    </div>
+                    <label>Temperamento</label>
+                    <input value={f.temperamento} onChange={e=>set('temperamento',e.target.value)} placeholder="Ex: Dócil e brincalhão" />
+                    <div className="row">
+                        <div><label>Bom com crianças?</label>
+                            <select value={f.bomCriancas?'sim':'nao'} onChange={e=>set('bomCriancas',e.target.value==='sim')}><option value="sim">Sim</option><option value="nao">Não</option></select></div>
+                        <div><label>Bom com outros animais?</label>
+                            <select value={f.bomAnimais?'sim':'nao'} onChange={e=>set('bomAnimais',e.target.value==='sim')}><option value="sim">Sim</option><option value="nao">Não</option></select></div>
+                    </div>
+                    <div className="row">
+                        <div><label>Vacinado?</label>
+                            <select value={f.vacinado?'sim':'nao'} onChange={e=>set('vacinado',e.target.value==='sim')}><option value="sim">Sim</option><option value="nao">Não</option></select></div>
+                        <div><label>Castrado?</label>
+                            <select value={f.castrado?'sim':'nao'} onChange={e=>set('castrado',e.target.value==='sim')}><option value="sim">Sim</option><option value="nao">Não</option></select></div>
+                    </div>
+                    <label>Necessidades especiais</label>
+                    <input value={f.necessidades} onChange={e=>set('necessidades',e.target.value)} placeholder="Ex: Nenhuma / precisa de espaço amplo" />
+                    <label>URL da foto</label>
+                    <input value={f.foto} onChange={e=>set('foto',e.target.value)} placeholder="https://gcp-na-images.contentstack.com/v3/assets/bltea6093859af6183b/blt961c2b1b09377b46/69893a74db298737bc260b37/hurricane-florence-rescue-dog.jpg?branch=production" />
+                    <label>Descrição / histórico de resgate</label>
+                    <textarea value={f.descricao} onChange={e=>set('descricao',e.target.value)} placeholder="Conte a história do animal..."></textarea>
+                    <div style={{display:'flex',gap:10,marginTop:20}}>
+                        <button className="btn btn-ghost" onClick={()=>go('ong_dashboard')}>Cancelar</button>
+                        <button className="btn btn-primary btn-block" onClick={salvar}>Salvar animal</button>
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
+    /* ============================================================
+       APP raiz — roteamento por estado
+       ============================================================ */
+    function App() {
+        const [user, setUser] = useState(DB.get(K.session, null));
+        const [screen, setScreen] = useState(() => {
+            const s = DB.get(K.session, null);
+            return s ? (s.tipo==='ong'?'ong_dashboard':'adopter_home') : 'landing';
+        });
+        const [activePet, setActivePet] = useState(null);
+
+        useEffect(() => { seedPets(); }, []);
+
+        function go(s){ setScreen(s); window.scrollTo(0,0); }
+        function login(u){ DB.set(K.session, u); setUser(u); go(u.tipo==='ong'?'ong_dashboard':'adopter_home'); }
+        function logout(){ localStorage.removeItem(K.session); setUser(null); go('landing'); }
+
+        let content;
+        if (!user) {
+            content = screen==='auth' ? <Auth onLogin={login} go={go} /> : <Landing go={go} user={user} />;
+        } else if (user.tipo==='adotante') {
+            if (screen==='screening') content = <Screening user={user} go={go} />;
+            else if (screen==='results') content = <Results user={user} go={go} setActivePet={setActivePet} />;
+            else if (screen==='pet_detail') content = <PetDetail user={user} petId={activePet} go={go} />;
+            else content = <AdopterHome user={user} go={go} />;
+        } else { // ong
+            if (screen==='ong_new_pet') content = <NewPet user={user} go={go} />;
+            else if (screen==='pet_detail') content = <PetDetail user={user} petId={activePet} go={go} />;
+            else content = <OngDashboard user={user} go={go} setActivePet={setActivePet} />;
+        }
+
+        return (<>
+            <Header user={user} screen={screen} go={go} logout={logout} />
+            {content}
+            <footer style={{background:'var(--dark)',color:'#fff',textAlign:'center',padding:'30px 5%',marginTop:40}}>
+                <p>Abayomi © 2026 — Um encontro precioso.</p>
+                <p style={{fontSize:'0.8rem',marginTop:8,color:'#c9b8a8'}}>Adoção responsável com tecnologia e amor. (Protótipo Fase 1 — dados salvos localmente no navegador)</p>
+            </footer>
+        </>);
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    </script>
+</body>
+</html>
